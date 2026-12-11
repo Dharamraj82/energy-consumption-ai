@@ -1,76 +1,80 @@
 "use client";
 
 import React from "react";
-import { Home, Building2, ChevronRight } from "lucide-react";
+import Link from "next/link";
+import { Home, LineChart, ChevronRight } from "lucide-react";
 
 export default function BenefitSection() {
   return (
-    <section id="benefits" className="w-full bg-black py-20 sm:py-28 px-6 sm:px-12 border-t border-white/8 select-none">
-      <div className="max-w-5xl mx-auto">
-        
-        {/* Header: Short, minimal */}
+    <section
+      id="benefits"
+      className="w-full py-20 sm:py-28 px-6 sm:px-12 border-t theme-border select-none"
+    >
+      <div className="max-w-6xl mx-auto">
         <div className="text-center mb-14 sm:mb-16">
-          <h2 className="text-white font-bold text-3xl sm:text-4xl tracking-tight">
-            Why Energy Intelligence Matters
+          <h2 className="theme-text-primary font-semibold text-3xl sm:text-4xl tracking-tight">
+            What You Can Do Here
           </h2>
-          <p className="mt-3 text-white/60 text-[15px] max-w-lg mx-auto font-normal">
-            Real-time machine learning predictions tailored for cost reduction and grid optimization.
+          <p className="mt-3 theme-text-secondary text-[15px] max-w-lg mx-auto font-normal">
+            Simple tools to plan everyday home electricity and view clear accuracy charts.
           </p>
         </div>
 
-        {/* Two cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          
-          {/* Card 1 */}
-          <div className="bg-[#121318] border border-white/10 rounded-2xl p-7 flex flex-col justify-between min-h-[300px]">
+          <div className="card-obsidian card-obsidian-interactive rounded-lg p-7 flex flex-col justify-between min-h-[250px]">
             <div>
-              <div className="w-9 h-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-white mb-5">
+              <div className="w-9 h-9 rounded-md card-inset flex items-center justify-center theme-text-primary mb-5">
                 <Home className="w-4 h-4" />
               </div>
-              <h3 className="text-white font-bold text-xl tracking-tight mb-2">
-                For Households
+              <h3 className="theme-text-primary font-semibold text-xl tracking-tight mb-2">
+                For Everyday Home Planning
               </h3>
-              <p className="text-white/60 text-[14px] leading-[1.6]">
-                Understand power consumption as it happens. Receive alerts before peak tariff
-                hours and reduce everyday electricity bills.
+              <p className="theme-text-secondary text-[14.5px] leading-[1.65]">
+                Pick a real past day or move simple sliders to see if the next hour will be Quiet,
+                Normal, Busy, or Peak usage.
               </p>
             </div>
             <div className="pt-6">
-              <a
-                href="#telemetry"
-                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-white hover:text-white/80 transition-colors"
+              <Link
+                href="/intelligence"
+                className="inline-flex items-center gap-1.5 text-[13.5px] font-medium theme-text-primary hover:opacity-75 transition-opacity"
               >
-                <span>Explore household tools</span>
+                <span>Try the Predictor</span>
                 <ChevronRight className="w-3.5 h-3.5" />
-              </a>
+              </Link>
             </div>
           </div>
 
-          {/* Card 2 */}
-          <div className="bg-[#121318] border border-white/10 rounded-2xl p-7 flex flex-col justify-between min-h-[300px]">
+          <div className="card-obsidian card-obsidian-interactive rounded-lg p-7 flex flex-col justify-between min-h-[250px]">
             <div>
-              <div className="w-9 h-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-white mb-5">
-                <Building2 className="w-4 h-4" />
+              <div className="w-9 h-9 rounded-md card-inset flex items-center justify-center theme-text-primary mb-5">
+                <LineChart className="w-4 h-4" />
               </div>
-              <h3 className="text-white font-bold text-xl tracking-tight mb-2">
-                For Energy Teams
+              <h3 className="theme-text-primary font-semibold text-xl tracking-tight mb-2">
+                Check Past Data &amp; Accuracy
               </h3>
-              <p className="text-white/60 text-[14px] leading-[1.6]">
-                Monitor multi-circuit sub-metering, predict load surges, and integrate automated
-                dispatch rules into your building management systems.
+              <p className="theme-text-secondary text-[14.5px] leading-[1.65]">
+                Explore 4 years of hourly readings, see which hours of the day use the most power,
+                and inspect how close our predictions were to real readings.
               </p>
             </div>
-            <div className="pt-6">
-              <a
-                href="#telemetry"
-                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-white hover:text-white/80 transition-colors"
+            <div className="pt-6 flex items-center gap-5">
+              <Link
+                href="/telemetry"
+                className="inline-flex items-center gap-1.5 text-[13.5px] font-medium theme-text-primary hover:opacity-75 transition-opacity"
               >
-                <span>Inspect API integration</span>
+                <span>Browse Past Data</span>
                 <ChevronRight className="w-3.5 h-3.5" />
-              </a>
+              </Link>
+              <Link
+                href="/evaluations"
+                className="inline-flex items-center gap-1.5 text-[13.5px] font-medium theme-text-secondary hover:text-slate-950 dark:hover:text-white transition-colors"
+              >
+                <span>See Accuracy</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
-
         </div>
       </div>
     </section>

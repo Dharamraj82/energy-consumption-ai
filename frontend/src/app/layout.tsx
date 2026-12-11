@@ -1,29 +1,39 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Inter } from "next/font/google";
+import { Inter } from "next/font/google";
+import { ThemeProvider } from "@/components/ThemeProvider";
 import "./globals.css";
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-heading",
-  display: "swap",
-});
 
 const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-sans",
+  variable: "--font-inter",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Next-Hour – AI Energy Consumption Prediction & Analytics",
+  title: "Next-Hour — Home Electricity Prediction & Usage Guide",
   description:
-    "Data lab to train frontier models, predict next-hour power usage, spot peak demand spikes, and evaluate energy efficiency with real-time machine learning.",
+    "See how much electricity your home is likely to use next hour, spot high-usage times early, and explore 4 years of real home power readings.",
   icons: {
     icon: "/favicon.ico",
   },
 };
+
+const THEME_INIT_SCRIPT = `
+(function() {
+  try {
+    var mode = localStorage.getItem('next-hour-theme');
+    var root = document.documentElement;
+    if (mode === 'dark') {
+      root.classList.remove('light');
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+      root.classList.add('light');
+    }
+  } catch (e) {}
+})();
+`;
 
 export default function RootLayout({
   children,
@@ -31,9 +41,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`dark ${plusJakartaSans.variable} ${inter.variable}`}>
-      <body className="min-h-screen bg-black text-[#f8fafc] antialiased selection:bg-white/20 selection:text-white">
-        {children}
+    <html lang="en" className={`light ${inter.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-screen antialiased transition-colors duration-300">
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

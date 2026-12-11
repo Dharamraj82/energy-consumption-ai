@@ -1,33 +1,33 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 const FAQS = [
   {
-    question: "What does this AI model actually predict?",
+    question: "What does this website predict?",
     answer:
-      "It predicts active power (measured in kilowatts, kW) for upcoming intervals by analyzing recent power load and cyclic clock time.",
+      "It estimates how much electricity (in kilowatts, kW) a household is likely to use during the very next hour.",
   },
   {
-    question: "What features and sensors are used for training?",
+    question: "What information do I need to give it?",
     answer:
-      "Input features include lagged active power, hour, minute, and day of week, alongside voltage, global intensity, and circuit sub-metering.",
+      "Just click 'Random Hour' to try real recorded data, move a couple of sliders, or paste 24 hourly numbers with the date and time.",
   },
   {
-    question: "How do you prevent data leakage in time-series forecasting?",
+    question: "How accurate are the predictions?",
     answer:
-      "We strictly use chronological train, validation, and test splits (60% / 20% / 20%) without shuffling so future data never leaks into models.",
+      "On 5,185 real hours it had never seen before, guesses were within ±0.32 kW on average — about 13% closer than assuming next hour matches right now.",
   },
   {
-    question: "Which machine learning models are benchmarked?",
+    question: "Do I need an account or setup to try it?",
     answer:
-      "Random Forest regressors, Decision Trees, and Linear Regression are evaluated against persistence baselines using MAE and RMSE.",
+      "No. Everything works right here in your browser without creating an account, logging in, or setting up anything extra.",
   },
   {
-    question: "How can I integrate the prediction API?",
+    question: "What are the model's limits?",
     answer:
-      "A fast Python FastAPI service provides GET /health, GET /model-info, and POST /predict for smart meter and IoT telemetry payloads.",
+      "It learned from one home in France, predicts 1 hour ahead at a time, and does not yet use outdoor weather data like temperature.",
   },
 ];
 
@@ -35,27 +35,27 @@ export default function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number>(0);
 
   return (
-    <section id="faq" className="w-full bg-black py-20 sm:py-28 px-6 sm:px-12 border-t border-white/8 select-none">
-      <div className="max-w-3xl mx-auto">
-        
-        {/* Header */}
+    <section
+      id="faq"
+      className="w-full py-20 sm:py-28 px-6 sm:px-12 border-t theme-border select-none"
+    >
+      <div className="max-w-4xl mx-auto">
         <div className="text-center mb-12 sm:mb-14">
-          <h2 className="text-white font-bold text-3xl sm:text-4xl tracking-tight">
-            Frequently Asked Questions
+          <h2 className="theme-text-primary font-semibold text-3xl sm:text-4xl tracking-tight">
+            Common Questions
           </h2>
         </div>
 
-        {/* Accordion list with rounded-2xl */}
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2.5">
           {FAQS.map((faq, i) => {
             const isOpen = openIndex === i;
             return (
               <div
                 key={faq.question}
-                className={`border rounded-2xl transition-all duration-200 overflow-hidden ${
+                className={`rounded-lg transition-all duration-300 ${
                   isOpen
-                    ? "bg-[#14151a] border-white/20 p-5 sm:p-6"
-                    : "bg-[#0f1014] border-white/8 hover:border-white/15 p-4 sm:p-5"
+                    ? "card-obsidian px-5 py-5 sm:px-6 sm:py-5"
+                    : "card-inset px-5 py-4 hover:border-[var(--border-strong)]"
                 }`}
               >
                 <button
@@ -64,24 +64,27 @@ export default function FAQSection() {
                   className="w-full flex items-center justify-between gap-4 text-left cursor-pointer"
                   aria-expanded={isOpen}
                 >
-                  <span className="text-[15px] sm:text-[16px] font-medium text-white">
+                  <span className="text-[15px] sm:text-[16px] font-medium theme-text-primary">
                     {faq.question}
                   </span>
-                  <span className="text-white/60 shrink-0">
-                    {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 theme-text-muted shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isOpen ? "rotate-180" : "rotate-0"
+                    }`}
+                  />
                 </button>
 
-                {isOpen && (
-                  <p className="mt-3 pt-3 border-t border-white/8 text-white/60 text-[14px] leading-[1.6]">
-                    {faq.answer}
-                  </p>
-                )}
+                <div className="faq-grid" data-open={isOpen}>
+                  <div className="faq-inner">
+                    <p className="mt-3 pt-3 border-t theme-border theme-text-secondary text-[14px] leading-[1.65]">
+                      {faq.answer}
+                    </p>
+                  </div>
+                </div>
               </div>
             );
           })}
         </div>
-
       </div>
     </section>
   );

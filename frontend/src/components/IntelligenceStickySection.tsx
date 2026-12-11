@@ -1,23 +1,65 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { ChevronRight, Check } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, Check, Activity, Layers } from "lucide-react";
+
+const BENCHMARK_ROWS = [
+  {
+    name: "Smart Tree AI (Best)",
+    meta: "Balanced trees · fast & accurate",
+    mae: "±0.32 kW off on avg",
+    delta: "13.1% closer",
+    highlight: true,
+    iconBg: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30",
+    symbol: "AI",
+  },
+  {
+    name: "Untuned Tree Model",
+    meta: "Overreacts to spikes · large file",
+    mae: "±0.33 kW off on avg",
+    delta: "11.9% closer",
+    highlight: false,
+    iconBg: "bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/30",
+    symbol: "T0",
+  },
+  {
+    name: "Simple Trend Line",
+    meta: "Basic straight-line formula",
+    mae: "±0.36 kW off on avg",
+    delta: "3.5% closer",
+    highlight: false,
+    iconBg: "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30",
+    symbol: "LN",
+  },
+  {
+    name: "\"Same as Now\" Guess",
+    meta: "Assumes next hour matches right now",
+    mae: "±0.37 kW off on avg",
+    delta: "Baseline",
+    highlight: false,
+    iconBg: "bg-slate-500/15 theme-text-secondary border-slate-500/20",
+    symbol: "B0",
+  },
+];
 
 export default function IntelligenceStickySection() {
-  const [activeTab, setActiveTab] = useState<"realm" | "cortex">("realm");
-  const realmRef = useRef<HTMLDivElement>(null);
-  const cortexRef = useRef<HTMLDivElement>(null);
+  const [activeTab, setActiveTab] = useState<"forecast" | "evaluation">("forecast");
+  const forecastRef = useRef<HTMLDivElement>(null);
+  const evaluationRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    let ticking = false;
     const handleScroll = () => {
-      if (!cortexRef.current) return;
-      const cortexRect = cortexRef.current.getBoundingClientRect();
-      // If cortex top is in upper-mid viewport, switch to cortex
-      if (cortexRect.top <= window.innerHeight * 0.5) {
-        setActiveTab("cortex");
-      } else {
-        setActiveTab("realm");
-      }
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        if (evaluationRef.current) {
+          const evalRect = evaluationRef.current.getBoundingClientRect();
+          setActiveTab(evalRect.top <= window.innerHeight * 0.5 ? "evaluation" : "forecast");
+        }
+        ticking = false;
+      });
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -26,201 +68,197 @@ export default function IntelligenceStickySection() {
   }, []);
 
   return (
-    <section id="intelligence" className="relative w-full bg-black py-24 sm:py-36 px-6 sm:px-12 select-none">
-      
-      {/* ── Section Title: Centered, Minimal, Exactly as in Screenshot 2 ── */}
-      <div className="max-w-4xl mx-auto text-center mb-24 sm:mb-32">
+    <section
+      id="intelligence"
+      className="relative w-full py-24 sm:py-32 px-6 sm:px-12 select-none"
+    >
+      <div className="max-w-4xl mx-auto text-center mb-20 sm:mb-24">
         <h2
-          className="text-white font-bold tracking-tight leading-[1.12]"
-          style={{ fontSize: "clamp(34px, 5vw, 62px)" }}
+          className="theme-text-primary font-semibold tracking-[-0.025em] leading-[1.12]"
+          style={{ fontSize: "clamp(32px, 4.5vw, 52px)" }}
         >
-          next-hour Intelligence
+          Smart Hourly Electricity Estimates
         </h2>
-        <p className="mt-4 sm:mt-5 text-white/70 text-[15px] sm:text-[17px] leading-[1.6] max-w-2xl mx-auto font-normal">
-          We&apos;re building the infrastructure for advancing intelligence through expert human data,
-          real-world training environments, and contextual evaluations
+        <p className="mt-4 theme-text-secondary text-[15.5px] sm:text-[17px] leading-[1.6] max-w-2xl mx-auto font-normal">
+          Uses the last 24 hours of home meter readings and the time of day to estimate power usage
+          for the next hour.
         </p>
       </div>
 
-      {/* ── Sticky Split: Left text scrolls, Right 3D card stays stuck ── */}
-      <div className="max-w-6xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          
-          {/* ────── Left Column: Very Less Text (Screenshot 2 & 3) ────── */}
-          <div className="lg:col-span-5 flex flex-col gap-40 sm:gap-56 py-6">
-            
-            {/* 1. Realm > */}
+      <div className="max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-16 items-start">
+          {/* Left Column */}
+          <div className="lg:col-span-5 flex flex-col gap-8 sm:gap-10 lg:gap-40 py-2 lg:py-4">
             <div
-              ref={realmRef}
-              onClick={() => setActiveTab("realm")}
+              ref={forecastRef}
+              onClick={() => setActiveTab("forecast")}
               className={`cursor-pointer transition-opacity duration-300 ${
-                activeTab === "realm" ? "opacity-100" : "opacity-35 hover:opacity-60"
+                activeTab === "forecast" ? "opacity-100" : "opacity-45 hover:opacity-75"
               }`}
             >
-              <div className="flex items-center gap-1.5 mb-3 group">
-                <h3 className="text-white font-bold text-2xl sm:text-3xl tracking-tight">
-                  Realm
+              <Link href="/intelligence" className="inline-flex items-center gap-2 mb-3 group">
+                <h3 className="theme-text-primary font-semibold text-2xl sm:text-[28px] tracking-tight">
+                  Easy Usage Predictor
                 </h3>
-                <ChevronRight className="w-6 h-6 text-white/70 stroke-[2] group-hover:translate-x-1 transition-transform" />
-              </div>
-              <p className="text-white/70 text-[15px] sm:text-[16px] leading-[1.65] font-normal max-w-sm">
-                RL environments that mirror real-world scenarios to generate world-class human data
-                for agentic actions and elevate model reasoning
+                <ChevronRight className="w-5 h-5 theme-text-secondary stroke-[2.2] group-hover:translate-x-1 transition-transform" />
+              </Link>
+              <p className="theme-text-secondary text-[15px] leading-[1.65] font-normal max-w-sm">
+                Pick a real past day or move a few simple sliders to see if the next hour will be
+                quiet, normal, or busy.
               </p>
+              <Link
+                href="/intelligence"
+                className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-medium theme-text-primary hover:opacity-75 transition-opacity"
+              >
+                <span>Try the predictor</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
 
-            {/* 2. Cortex > */}
             <div
-              ref={cortexRef}
-              onClick={() => setActiveTab("cortex")}
+              ref={evaluationRef}
+              onClick={() => setActiveTab("evaluation")}
               className={`cursor-pointer transition-opacity duration-300 ${
-                activeTab === "cortex" ? "opacity-100" : "opacity-35 hover:opacity-60"
+                activeTab === "evaluation" ? "opacity-100" : "opacity-45 hover:opacity-75"
               }`}
             >
-              <div className="flex items-center gap-1.5 mb-3 group">
-                <h3 className="text-white font-bold text-2xl sm:text-3xl tracking-tight">
-                  Cortex
+              <Link href="/evaluations" className="inline-flex items-center gap-2 mb-3 group">
+                <h3 className="theme-text-primary font-semibold text-2xl sm:text-[28px] tracking-tight">
+                  Proven on Real Homes
                 </h3>
-                <ChevronRight className="w-6 h-6 text-white/70 stroke-[2] group-hover:translate-x-1 transition-transform" />
-              </div>
-              <p className="text-white/70 text-[15px] sm:text-[16px] leading-[1.65] font-normal max-w-sm">
-                Continuous real-world sensor telemetry and contextual evaluation environments
-                to validate runtime agent actions without chronological leakage
+                <ChevronRight className="w-5 h-5 theme-text-secondary stroke-[2.2] group-hover:translate-x-1 transition-transform" />
+              </Link>
+              <p className="theme-text-secondary text-[15px] leading-[1.65] font-normal max-w-sm">
+                Tested on 5,185 real hours it never trained on — staying 13.1% closer than simply
+                guessing &ldquo;same as right now&rdquo;.
               </p>
+              <Link
+                href="/evaluations"
+                className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-medium theme-text-primary hover:opacity-75 transition-opacity"
+              >
+                <span>See accuracy charts</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
-
           </div>
 
-          {/* ────── Right Column: STICKY 3D Metallic Device (Screenshot 2 & 3) ────── */}
-          <div className="lg:col-span-7 sticky top-28 sm:top-32 z-20">
-            <div className="relative w-full max-w-[500px] mx-auto">
-              
-              {/* 3D Isometric Tilt wrapper */}
-              <div
-                className="transition-all duration-500 ease-out"
-                style={{
-                  transform: "perspective(1000px) rotateX(18deg) rotateY(-12deg) rotateZ(4deg)",
-                  transformStyle: "preserve-3d",
-                }}
-              >
-                
-                {/* ── CARD 1: Realm Visual (Matches Screenshot 2) ── */}
-                {activeTab === "realm" && (
-                  <div className="bg-[#18191f] border border-white/15 rounded-2xl p-4 sm:p-5 shadow-[-20px_30px_60px_rgba(0,0,0,0.85)] animate-in fade-in duration-300">
-                    {/* Top bar inside card */}
-                    <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/10 text-[11px] font-medium text-white/70">
-                      <span>next-hour RL environment</span>
-                      <span className="flex items-center gap-1 text-white">
-                        29.9% <ChevronRight className="w-3 h-3 text-white/50" />
+          {/* Right Column: Sticky 3D Matte Card on desktop */}
+          <div className="lg:col-span-7 lg:sticky lg:top-28 xl:top-32 z-20">
+            <div className="relative w-full max-w-[520px] mx-auto">
+              <div className="isometric-card">
+                {activeTab === "forecast" && (
+                  <div className="card-obsidian rounded-lg p-5 sm:p-6">
+                    <div className="flex items-center justify-between pb-3.5 mb-4 border-b theme-border text-[12px] font-medium theme-text-secondary">
+                      <span className="inline-flex items-center gap-2">
+                        <Activity className="w-3.5 h-3.5 text-emerald-500" />
+                        Accuracy Test (5,185 Real Hours)
+                      </span>
+                      <span className="text-emerald-600 dark:text-emerald-400 font-semibold num-tabular">
+                        13.1% smaller error
                       </span>
                     </div>
 
-                    {/* 3 Model Inset Rows (Screenshot 2) */}
                     <div className="space-y-2">
-                      {/* GPT-5.5 / Model 1 */}
-                      <div className="bg-[#24262f] border border-white/10 rounded-xl px-3.5 py-2.5 flex items-center justify-between">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-[11px]">
-                            ⚡
+                      {BENCHMARK_ROWS.map((row) => (
+                        <div
+                          key={row.name}
+                          className={`rounded-md px-3.5 py-2.5 flex items-center justify-between border transition-colors ${
+                            row.highlight
+                              ? "card-inset border-emerald-500/35"
+                              : "card-inset opacity-90"
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <div
+                              className={`w-7 h-7 rounded border flex items-center justify-center text-[10.5px] font-semibold tracking-tight ${row.iconBg}`}
+                            >
+                              {row.symbol}
+                            </div>
+                            <div>
+                              <span className="block text-[13.5px] font-semibold theme-text-primary">
+                                {row.name}
+                              </span>
+                              <span className="block text-[11px] theme-text-muted">{row.meta}</span>
+                            </div>
                           </div>
-                          <span className="text-[13px] font-medium text-white">GPT-5.5</span>
-                        </div>
-                        <span className="flex items-center gap-1 text-[12px] text-white/80 font-mono">
-                          27.02% <ChevronRight className="w-3 h-3 text-white/40" />
-                        </span>
-                      </div>
 
-                      {/* Claude Opus 4.7 / Model 2 */}
-                      <div className="bg-[#24262f] border border-white/10 rounded-xl px-3.5 py-2.5 flex items-center justify-between">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-6 h-6 rounded-full bg-[#d97706]/20 text-[#fb923c] flex items-center justify-center text-[11px]">
-                            ✳
+                          <div className="text-right num-tabular">
+                            <span className="block text-[13px] font-semibold theme-text-primary">
+                              {row.mae}
+                            </span>
+                            <span
+                              className={`block text-[11px] font-medium ${
+                                row.highlight
+                                  ? "text-emerald-600 dark:text-emerald-400"
+                                  : "theme-text-muted"
+                              }`}
+                            >
+                              {row.delta}
+                            </span>
                           </div>
-                          <span className="text-[13px] font-medium text-white">Claude Opus 4.7</span>
                         </div>
-                        <span className="flex items-center gap-1 text-[12px] text-white/80 font-mono">
-                          26.8% <ChevronRight className="w-3 h-3 text-white/40" />
-                        </span>
-                      </div>
-
-                      {/* Gemini 3.1 Pro / Model 3 */}
-                      <div className="bg-[#24262f] border border-white/10 rounded-xl px-3.5 py-2.5 flex items-center justify-between">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-6 h-6 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center text-[11px]">
-                            ✦
-                          </div>
-                          <span className="text-[13px] font-medium text-white">Gemini 3.1 Pro</span>
-                        </div>
-                        <span className="flex items-center gap-1 text-[12px] text-white/80 font-mono">
-                          24.5% <ChevronRight className="w-3 h-3 text-white/40" />
-                        </span>
-                      </div>
+                      ))}
                     </div>
                   </div>
                 )}
 
-                {/* ── CARD 2: Cortex Visual (Matches Screenshot 3) ── */}
-                {activeTab === "cortex" && (
-                  <div className="bg-[#18191f] border border-white/15 rounded-2xl p-4 sm:p-5 shadow-[-20px_30px_60px_rgba(0,0,0,0.85)] animate-in fade-in duration-300">
-                    {/* Header: Run details (Screenshot 3) */}
-                    <div className="pb-3 mb-3 border-b border-white/10">
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-[13px] font-bold text-white tracking-tight">Run details</span>
-                        <span className="text-[10px] text-white/50 font-mono">#cortex-0129</span>
+                {activeTab === "evaluation" && (
+                  <div className="card-obsidian rounded-lg p-5 sm:p-6">
+                    <div className="pb-3.5 mb-4 border-b theme-border">
+                      <div className="flex items-center justify-between mb-2.5">
+                        <span className="inline-flex items-center gap-2 text-[13.5px] font-semibold theme-text-primary tracking-tight">
+                          <Layers className="w-3.5 h-3.5 text-sky-500" />
+                          Accuracy &amp; Reliability Check
+                        </span>
+                        <span className="text-[11px] theme-text-muted font-mono">
+                          Best Model
+                        </span>
                       </div>
-                      
-                      {/* Pill tags */}
-                      <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-white/70">
-                        <span className="bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-md border border-emerald-500/30">
-                          Screenshot
+
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                        <span className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 px-2.5 py-0.5 rounded border border-emerald-500/30 font-medium">
+                          No Future Peeking
                         </span>
-                        <span className="bg-white/5 px-2 py-0.5 rounded-md border border-white/10">
-                          Result: 26.8%
+                        <span className="card-inset px-2.5 py-0.5 rounded theme-text-secondary">
+                          4 Years Checked
                         </span>
-                        <span className="bg-white/5 px-2 py-0.5 rounded-md border border-white/10">
-                          Agent: opencode
-                        </span>
-                        <span className="bg-white/5 px-2 py-0.5 rounded-md border border-white/10 truncate max-w-[130px]">
-                          google/gemini-3.1-pro
+                        <span className="card-inset px-2.5 py-0.5 rounded theme-text-secondary">
+                          8 Simple Clues
                         </span>
                       </div>
                     </div>
 
-                    {/* Metrics bar */}
-                    <div className="bg-[#24262f] border border-white/10 rounded-xl p-3 mb-2.5 grid grid-cols-3 gap-2 text-[10px] text-white/60">
+                    <div className="card-inset rounded-md p-3.5 mb-3 grid grid-cols-3 gap-3 num-tabular">
                       <div>
-                        <span className="block text-white/40">Result</span>
-                        <span className="text-[13px] font-bold text-white">26.8%</span>
+                        <span className="block text-[11px] theme-text-muted">Avg Error</span>
+                        <span className="text-[15px] font-semibold theme-text-primary">±0.32 kW</span>
                       </div>
                       <div>
-                        <span className="block text-white/40">Duration</span>
-                        <span className="text-[13px] font-bold text-white">9 min 20s</span>
+                        <span className="block text-[11px] theme-text-muted">Spike Error</span>
+                        <span className="text-[15px] font-semibold theme-text-primary">±0.47 kW</span>
                       </div>
                       <div>
-                        <span className="block text-white/40">Tool calls</span>
-                        <span className="text-[13px] font-bold text-white">58</span>
+                        <span className="block text-[11px] theme-text-muted">Routine Match</span>
+                        <span className="text-[15px] font-semibold theme-text-primary">55.6%</span>
                       </div>
                     </div>
 
-                    {/* Status pill: Completed with 12 tasks (Screenshot 3) */}
-                    <div className="bg-emerald-950/40 border border-emerald-500/30 text-emerald-400 text-[11px] font-medium px-3 py-1.5 rounded-lg flex items-center justify-between mb-2.5">
-                      <span>Completed with 12 tasks</span>
-                      <Check className="w-3.5 h-3.5" />
+                    <div className="bg-emerald-500/12 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-[12px] font-medium px-3.5 py-2 rounded-md flex items-center justify-between mb-3">
+                      <span>Tuned not to overreact to random spikes</span>
+                      <Check className="w-4 h-4 shrink-0" />
                     </div>
 
-                    {/* Bottom verification pill (Screenshot 3) */}
-                    <div className="bg-[#101115] border border-white/10 rounded-lg px-3 py-1.5 flex items-center justify-between text-[10px] text-white/50 font-mono">
-                      <span className="text-emerald-400 font-semibold">10 passed • 0 fail</span>
-                      <span>19 Criteria</span>
+                    <div className="card-inset rounded-md px-3.5 py-2 flex items-center justify-between text-[11px] theme-text-secondary font-mono num-tabular">
+                      <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                        All 48 safety checks passed
+                      </span>
+                      <span>88% smaller &amp; faster</span>
                     </div>
                   </div>
                 )}
-
               </div>
-
             </div>
           </div>
-
         </div>
       </div>
     </section>
